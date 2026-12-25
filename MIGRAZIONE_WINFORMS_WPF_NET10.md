@@ -3,7 +3,7 @@
 Questa è la strada consigliata per migrare senza bloccare il prodotto.
 
 ## Cosa è già stato fatto in questo step
-- Creato un nuovo progetto `src/TimeOutino.Core` target `net10.0`.
+- Creato un nuovo progetto `src/TimeOutino.Core` target `net9.0`, come l'app (il passaggio a .NET 10 si fa per tutti insieme).
 - Estratto un `CountdownEngine` indipendente dalla UI.
 - Definiti contratti base (`NotificationMode`, `RestartPolicy`, `NotificationRequest`) per disaccoppiare UI e logica.
 
