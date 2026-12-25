@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Windows.Forms;
 
 namespace TimeOutino
@@ -8,6 +9,11 @@ namespace TimeOutino
     /// </summary>
     internal class CustomTimer
     {
+        // Un tick arriva sempre un po' in ritardo: si scala il tempo passato davvero, non un secondo fisso.
+        // Oltre questo limite il PC era sospeso, e quel tempo non conta.
+        private static readonly TimeSpan MassimoPerTick = TimeSpan.FromSeconds(5);
+
+        private readonly Stopwatch dallUltimoTick = new Stopwatch();
         private readonly Timer timer;
         private TimeSpan remaining = TimeSpan.Zero;
         private TimeSpan total = TimeSpan.Zero;
@@ -34,12 +40,14 @@ namespace TimeOutino
         public double Percentage =>
             total.TotalSeconds <= 0 ? 0 : remaining.TotalSeconds / total.TotalSeconds * 100;
 
-        public override string ToString() => remaining.ToString(@"hh\:mm\:ss");
+        public override string ToString() => TimeSpan.FromSeconds(Math.Ceiling(remaining.TotalSeconds)).ToString(@"hh\:mm\:ss");
 
         public void StartTimer(TimeSpan time)
         {
             remaining = time;
             total = time;
+            dallUltimoTick.Restart();
+            timer.Interval = ProssimoTick();
 
             if (!Running)
                 timer.Start();
@@ -47,15 +55,24 @@ namespace TimeOutino
 
         public void Stop() => timer.Stop();
 
+        /// <summary>Un secondo, o meno se manca meno: così la fine arriva puntuale.</summary>
+        private int ProssimoTick() => (int)Math.Clamp(remaining.TotalMilliseconds, 1, 1000);
+
         private void OnTick(object sender, EventArgs e)
         {
-            remaining = remaining.Subtract(TimeSpan.FromMilliseconds(timer.Interval));
+            TimeSpan passato = dallUltimoTick.Elapsed;
+            dallUltimoTick.Restart();
+            remaining -= passato < MassimoPerTick ? passato : MassimoPerTick;
             bool finished = remaining.TotalMilliseconds <= 0;
 
             if (finished)
             {
                 remaining = TimeSpan.Zero;
                 timer.Stop();
+            }
+            else
+            {
+                timer.Interval = ProssimoTick();
             }
 
             InTimeEvent(finished);
