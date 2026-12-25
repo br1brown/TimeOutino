@@ -196,7 +196,7 @@ namespace TimeOutino
     /// <summary>Notifica predefinita basata sul suono di allarme di Windows.</summary>
     public class NotificaGenerica : NotificaAudioLocale
     {
-        public NotificaGenerica() : base(@"C:\Windows\Media\Alarm01.wav")
+        public NotificaGenerica() : base(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media", "Alarm01.wav"))
         {
             Tipo = TipoNotifica.Generica;
         }

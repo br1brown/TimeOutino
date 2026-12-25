@@ -121,7 +121,8 @@ namespace TimeOutino
 
         private void FormInChiusura(object sender, FormClosingEventArgs e)
         {
-            if (!customtimer.Running)
+            // Se è Windows che si spegne non si chiede niente: la domanda bloccherebbe lo spegnimento.
+            if (!customtimer.Running || e.CloseReason == CloseReason.WindowsShutDown)
                 return;
 
             DialogResult decisione = MessageBox.Show(

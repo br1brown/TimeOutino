@@ -85,13 +85,24 @@ namespace TimeOutino
 
         private void StartNotify()
         {
-            notifica.Start();
+            // La finestra si apre comunque: senza audio (nessuna uscita, file sparito) la pausa va segnalata lo stesso.
+            Exception erroreAudio = null;
+            try { notifica.Start(); }
+            catch (Exception ex) { erroreAudio = ex; }
+
             tabPrincipale.Focus();
             tabTutto.SelectedIndex = 0;
 
             SetButtonImage(notifica.TipoRestart == TipoRestart.Snooze ? imgSnooze : imgOK);
 
             RiapriDaNascosto(null, null);
+
+            if (erroreAudio != null)
+            {
+                System.Media.SystemSounds.Exclamation.Play();
+                MessageBox.Show(this, "È ora della pausa!\n\nLa notifica audio non è partita: " + erroreAudio.Message, "TimeOutino",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void OnTimeEvent(bool finito)
